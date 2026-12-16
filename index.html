@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>크리스마스 커플 브레이커</title>
-<meta name="claude:search" content="크리스마스 밤 광장을 돌아다니는 커플들에게 눈덩이를 던지고 대시 태클, 눈폭탄, 훈남 미끼, 전 애인 소환으로 헤어지게 만드는 3D 아케이드 게임. three.js로 만든 눈 내리는 밤 광장, 반짝이는 트리, 하트를 띄운 커플 캐릭터가 등장한다. 솔로 부대, 커플 브레이커, 눈싸움 슈팅 게임.">
+<meta name="claude:search" content="크리스마스 밤 광장을 돌아다니는 커플들에게 눈덩이를 던지고 대시 태클, 눈폭탄, 훈남 미끼, 전 애인 소환으로 헤어지게 만들고 거대한 보스 커플과 싸우는 3D 아케이드 게임. three.js로 만든 눈 내리는 밤 광장, 반짝이는 트리, 하트를 띄운 커플 캐릭터가 등장한다. 솔로 부대, 커플 브레이커, 눈싸움 슈팅 게임.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
 <style>
@@ -17,7 +17,7 @@ canvas{display:block}
 .box{background:rgba(8,14,36,.62);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 14px;font-size:17px;line-height:1.3}
 .box b{font-family:"Black Han Sans",Jua,sans-serif;font-weight:400;font-size:26px;color:var(--gold)}
 #lives{font-size:24px;letter-spacing:2px}
-#combo{position:absolute;top:84px;left:50%;transform:translateX(-50%);font-family:"Black Han Sans",sans-serif;font-size:34px;color:var(--gold);text-shadow:0 3px 0 #8a1020,0 0 18px rgba(255,80,80,.7);opacity:0;transition:opacity .2s}
+#combo{position:absolute;top:150px;left:50%;transform:translateX(-50%);font-family:"Black Han Sans",sans-serif;font-size:34px;color:var(--gold);text-shadow:0 3px 0 #8a1020,0 0 18px rgba(255,80,80,.7);opacity:0;transition:opacity .2s}
 #skills{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
 .sk{position:relative;width:76px;height:76px;border-radius:16px;background:rgba(8,14,36,.75);border:2px solid var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;font-size:14px;line-height:1.15;text-align:center;touch-action:none}
 .sk b{font-size:26px;line-height:1}
@@ -41,7 +41,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #joy{position:fixed;left:24px;bottom:28px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);display:none}
 #joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.55)}
 body.touch #joy{display:block}
-@media(max-width:600px){.box{font-size:14px;padding:6px 10px}.box b{font-size:20px}#combo{top:70px;font-size:26px}}
+#bossbar{position:absolute;top:96px;left:50%;transform:translateX(-50%);width:min(520px,86vw);text-align:center;font-family:"Black Han Sans",sans-serif;font-size:18px;color:var(--gold);text-shadow:0 2px 0 #000}
+#bossbar div{height:16px;margin-top:4px;border-radius:9px;background:rgba(0,0,0,.5);border:2px solid var(--gold);overflow:hidden}
+#bossbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff3b5c,#ff9ac0);transition:width .15s}
+#bossbar s{display:block;height:5px;margin-top:3px;border-radius:3px;background:#ff7aa2;width:0;text-decoration:none}
+#banner{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);font-family:"Black Han Sans",sans-serif;font-size:clamp(30px,7vw,56px);color:#fff;text-shadow:0 4px 0 var(--red),0 0 30px rgba(255,60,90,.8);white-space:nowrap;opacity:0;transition:opacity .3s}
+@media(max-width:600px){.box{font-size:14px;padding:6px 10px}.box b{font-size:20px}#combo{top:150px;font-size:26px}#bossbar{top:84px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -51,6 +56,8 @@ body.touch #joy{display:block}
     <div class="box" style="text-align:right">솔로 멘탈<br><span id="lives"></span></div>
   </div>
   <div id="combo"></div>
+  <div id="bossbar" class="hidden"><span id="bossname"></span><div><i id="bosshp"></i></div><s id="bosslove"></s></div>
+  <div id="banner"></div>
   <div id="skills">
     <div class="sk" data-k="dash" style="--c:#5ad1ff"><kbd>Space</kbd><b>💥</b>태클<i></i></div>
     <div class="sk" data-k="bomb" style="--c:#ffffff"><kbd>Q</kbd><b>☃️</b>눈폭탄<i></i></div>
@@ -71,7 +78,8 @@ body.touch #joy{display:block}
       ☃️ <kbd>Q</kbd> 눈폭탄 — 조준한 곳에서 터져 주변 커플 모두에게 큰 타격<br>
       😎 <kbd>E</kbd> 훈남 미끼 — 근처 커플이 몰려오다 한눈팔면 그대로 파국<br>
       😈 <kbd>R</kbd> 전 애인 소환 — 가까운 커플부터 쫓아가 연달아 깨뜨린다<br>
-      💗 머리 위 하트가 꽉 차면 커플 성사… 솔로 멘탈이 깎인다
+      👑 30초마다 거대한 보스 커플 등장 — 염장 하트를 피하며 집중 공격!<br>
+      💗 머리 위 하트가 꽉 차면 커플 성사… 솔로 멘탈이 깎인다 (보스는 2칸)
     </div>
     <button id="startBtn">출동!</button>
   </div>
@@ -282,11 +290,13 @@ const miniHeart = heartGeo.clone().scale(0.35, 0.35, 0.35);
 // ---------- couples ----------
 const couples = [];
 const loners = []; // people walking away after a breakup
-function spawnCouple() {
+const BOSS_NAMES = ['세기의 커플', '10년차 장기연애 커플', '공개연애 인플루언서 커플', '캠퍼스 CC 끝판왕', '결혼 앞둔 예비부부'];
+function spawnCouple(boss = false) {
   const a = rand(0, Math.PI * 2);
   const g = new THREE.Group();
-  const tough = Math.random() < Math.min(0.15 + state.time / 200, 0.45);
-  const p1 = makePerson({ scarf: 0xffffff }), p2 = makePerson({ long: true, scarf: tough ? 0xff4f7b : 0xffffff });
+  const tough = !boss && Math.random() < Math.min(0.15 + state.time / 200, 0.45);
+  const p1 = boss ? makePerson({ coat: 0x111318, pants: 0x111318, hair: 0x111111, scarf: 0xffffff }) : makePerson({ scarf: 0xffffff });
+  const p2 = boss ? makePerson({ long: true, coat: 0xfafafa, pants: 0xfafafa, hair: 0x5a3418, scarf: 0xffd25e }) : makePerson({ long: true, scarf: tough ? 0xff4f7b : 0xffffff });
   p1.position.x = -0.55; p2.position.x = 0.55;
   p1.userData.armR.rotation.z = 0.5; p2.userData.armL.rotation.z = -0.5;
   g.add(p1, p2);
@@ -295,12 +305,61 @@ function spawnCouple() {
   const hand = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), new THREE.MeshStandardMaterial({ color: 0xff8fb0, emissive: 0xff3070, emissiveIntensity: 1 }));
   hand.position.y = 1.05; g.add(hand);
   if (tough) { const s = emojiSprite('💞', 0.7); s.position.set(0.7, 3.2, 0); g.add(s); }
+  if (boss) {
+    [p1, p2].forEach(p => { const cr = emojiSprite('👑', 0.6); cr.position.y = 2.35; p.add(cr); });
+    const veil = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.1, 12, 1, true), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, side: THREE.DoubleSide }));
+    veil.position.set(0, 1.65, -0.15); p2.add(veil);
+    const aura = new THREE.Mesh(new THREE.RingGeometry(1.3, 1.6, 40), new THREE.MeshBasicMaterial({ color: 0xff7aa2, transparent: true, opacity: 0.5 }));
+    aura.rotation.x = -Math.PI / 2; aura.position.y = 0.03; g.add(aura);
+    g.scale.setScalar(2.3);
+  }
   g.position.set(Math.cos(a) * (ARENA + 4), 0, Math.sin(a) * (ARENA + 4));
   scene.add(g);
-  const c = { g, p1, p2, heart, hand, hp: tough ? 5 : 3, maxHp: tough ? 5 : 3, love: 0, tough,
-    loveRate: (tough ? 1.35 : 1) / Math.max(9, 20 - state.time / 12), speed: rand(1.4, 2.2) + (tough ? 0 : 0.3),
-    target: newTarget(), phase: rand(0, 6), shake: 0, heading: 0 };
+  const hp0 = boss ? 40 + state.bossCount * 15 : tough ? 5 : 3;
+  const c = { g, p1, p2, heart, hand, hp: hp0, maxHp: hp0, love: 0, tough, boss, k: boss ? 2.3 : 1,
+    loveRate: boss ? 1 / 45 : (tough ? 1.35 : 1) / Math.max(9, 20 - state.time / 12), speed: boss ? 1.3 : rand(1.4, 2.2) + (tough ? 0 : 0.3),
+    target: newTarget(), phase: rand(0, 6), shake: 0, heading: 0, imm: 0, shotT: 3, minionT: 6, name: boss ? BOSS_NAMES[state.bossCount % BOSS_NAMES.length] : '' };
   couples.push(c);
+  if (boss) {
+    state.boss = c; state.bossCount++;
+    $('bossname').textContent = '👑 보스 커플 · ' + c.name;
+    $('bossbar').classList.remove('hidden');
+    banner('⚠️ 보스 커플 등장!');
+    sfx.love();
+  }
+  return c;
+}
+let bannerT = 0;
+function banner(t) { $('banner').textContent = t; $('banner').style.opacity = 1; bannerT = 2.2; }
+// damage that respects bosses: regular couples may break instantly for some skills
+function damage(c, n, how, at) {
+  if (!couples.includes(c)) return;
+  c.hp -= n; c.shake = 0.35; c.love = Math.max(0, c.love - (c.boss ? 0.01 : 0.12) * n);
+  if (c.hp <= 0) return breakCouple(c, how);
+  if (c.boss) popText('-' + n, at || c.heart.getWorldPosition(new THREE.Vector3()), '#ff9ac0', 22);
+}
+const shots = [];
+const shotGeo = heartGeo.clone().scale(0.7, 0.7, 0.7);
+function bossShoot(c) {
+  const from = c.heart.getWorldPosition(new THREE.Vector3());
+  for (let i = -1; i <= 1; i++) {
+    const m = new THREE.Mesh(shotGeo, pinkMat); m.position.copy(from);
+    const v = new THREE.Vector3(player.position.x - from.x, 0, player.position.z - from.z).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), i * 0.28).multiplyScalar(10);
+    v.y = (1.2 - from.y) / (from.distanceTo(player.position) / 10);
+    scene.add(m); shots.push({ m, v, t: 0 });
+  }
+  popText(['자기야 사랑해~', '우리 결혼해요 💍', '쪽~ 💋', '부럽지?'][(Math.random() * 4) | 0], from.clone().setY(from.y + 1.2), '#ff9ac0', 20);
+}
+function updateShots(dt) {
+  for (let i = shots.length - 1; i >= 0; i--) {
+    const s = shots[i]; s.t += dt; s.m.position.addScaledVector(s.v, dt); s.m.quaternion.copy(camera.quaternion);
+    if (s.m.position.y < 1.2) { s.m.position.y = 1.2; s.v.y = 0; }
+    if (Math.hypot(s.m.position.x - player.position.x, s.m.position.z - player.position.z) < 0.9 && dash.t <= 0) {
+      state.stun = 1.1; popText('염장 공격! 😵', player.position.clone().setY(3), '#ff7aa2', 24); flash(); sfx.hit();
+      scene.remove(s.m); shots.splice(i, 1); continue;
+    }
+    if (s.t > 4) { scene.remove(s.m); shots.splice(i, 1); }
+  }
 }
 function newTarget() {
   const a = rand(0, Math.PI * 2), r = rand(TREE_R + 3, ARENA - 4);
@@ -312,13 +371,20 @@ function breakCouple(c, how) {
   const now = state.time;
   state.combo = now - state.lastBreak < 3.5 ? state.combo + 1 : 1;
   state.lastBreak = now;
-  const base = (c.tough ? 250 : 120) + ({ dash: 150, bomb: 50, lure: 100, ex: 80 }[how] || 0);
+  const base = c.boss ? 3000 : (c.tough ? 250 : 120) + ({ dash: 150, bomb: 50, lure: 100, ex: 80 }[how] || 0);
   const pts = base * state.combo;
   state.score += pts; state.broken++;
   const hp = c.heart.getWorldPosition(new THREE.Vector3());
-  burst(hp, pinkMat, miniHeart, 10, 7, 1.1);
-  burst(hp, pinkMat, shardGeo, 10, 6, 0.9);
-  popText({ dash: '태클 이별!! ', bomb: '눈폭탄 이별! ', lure: '한눈팔다 들킴! ', ex: '전 애인 등장… ' }[how] ?? '이별! ', hp, '#ffd25e', 26);
+  burst(hp, pinkMat, miniHeart, c.boss ? 40 : 10, c.boss ? 12 : 7, c.boss ? 1.8 : 1.1);
+  burst(hp, pinkMat, shardGeo, c.boss ? 30 : 10, c.boss ? 10 : 6, 0.9);
+  if (c.boss) {
+    banner('💔 ' + c.name + ' 파혼!!');
+    state.boss = null; state.bossT = 30; $('bossbar').classList.add('hidden');
+    state.lives = Math.min(5, state.lives + 1);
+    popText('멘탈 회복 🧠+1', player.position.clone().setY(3.2), '#9dff7a', 24);
+    shake = 0.6;
+  }
+  popText(c.boss ? '보스 격파!! ' : { dash: '태클 이별!! ', bomb: '눈폭탄 이별! ', lure: '한눈팔다 들킴! ', ex: '전 애인 등장… ' }[how] ?? '이별! ', hp, '#ffd25e', 26);
   popText('+' + pts, hp.clone().add(new THREE.Vector3(0, -0.8, 0)), '#ffffff', 20);
   if (state.combo > 1) showCombo('COMBO x' + state.combo);
   sfx.breakup();
@@ -327,7 +393,7 @@ function breakCouple(c, how) {
     const wp = p.getWorldPosition(new THREE.Vector3());
     const dir = new THREE.Vector3((i ? 1 : -1), 0, 0).applyQuaternion(c.g.quaternion).normalize();
     p.userData.armL.rotation.z = 0; p.userData.armR.rotation.z = 0;
-    c.g.remove(p); p.position.copy(wp); scene.add(p);
+    c.g.remove(p); p.position.copy(wp); p.scale.setScalar(c.k); scene.add(p);
     const tag = emojiSprite(['😭', '💢', '😤', '🥲'][(Math.random() * 4) | 0], 0.75); tag.position.y = 2.7; p.add(tag);
     loners.push({ p, dir, t: 0, phase: rand(0, 6) });
   });
@@ -336,9 +402,10 @@ function breakCouple(c, how) {
 function coupleSucceeds(c) {
   const hp = c.heart.getWorldPosition(new THREE.Vector3());
   burst(hp, pinkMat, miniHeart, 24, 6, 1.6);
-  popText('커플 성사… 💍', hp, '#ff7aa2', 26);
+  popText(c.boss ? '결혼 성공… 멘탈 2칸 붕괴 💒' : '커플 성사… 💍', hp, '#ff7aa2', 26);
   sfx.love();
-  state.lives--; state.combo = 0;
+  state.lives -= c.boss ? 2 : 1; state.combo = 0;
+  if (c.boss) { state.boss = null; state.bossT = 30; $('bossbar').classList.add('hidden'); banner('💒 ' + c.name + ' 결혼…'); }
   flash();
   removeCouple(c);
   if (state.lives <= 0) gameOver();
@@ -384,10 +451,9 @@ function explode(pos) {
   fx.push({ obj: ring, t: 0, life: 0.45, upd: (o, k) => { o.scale.setScalar(1 + k * 4.5); o.material.opacity = 1 - k; } });
   sfx.boom(); shake = 0.35;
   for (const c of [...couples]) {
-    if (Math.hypot(c.g.position.x - pos.x, c.g.position.z - pos.z) > 5.5) continue;
-    c.hp -= 2; c.love = Math.max(0, c.love - 0.3); c.shake = 0.5;
-    if (c.hp <= 0) breakCouple(c, 'bomb');
-    else popText('으아악!', c.heart.getWorldPosition(new THREE.Vector3()), '#cfe0ff', 18);
+    if (Math.hypot(c.g.position.x - pos.x, c.g.position.z - pos.z) > 5.5 + (c.boss ? 2 : 0)) continue;
+    damage(c, c.boss ? 5 : 2, 'bomb');
+    if (!c.boss && couples.includes(c)) popText('으아악!', c.heart.getWorldPosition(new THREE.Vector3()), '#cfe0ff', 18);
   }
 }
 let shake = 0;
@@ -403,10 +469,10 @@ function updateBalls(dt) {
     if (b.bomb) { b.m.rotation.x += h * 10; if (b.t >= b.flight) { hit = 'boom'; break; } continue; }
     for (const c of couples) {
       const hp = c.heart.getWorldPosition(tmpV);
-      if (p.distanceTo(hp) < 0.85) { hit = c; break; }
+      if (p.distanceTo(hp) < 0.85 * c.k) { hit = c; break; }
       for (const per of [c.p1, c.p2]) {
         const wp = per.getWorldPosition(tmpV);
-        if (Math.hypot(p.x - wp.x, p.z - wp.z) < 0.65 && p.y < 2.3) { hit = c; break; }
+        if (Math.hypot(p.x - wp.x, p.z - wp.z) < 0.65 * c.k && p.y < 2.3 * c.k) { hit = c; break; }
       }
       if (hit) break;
     }
@@ -414,10 +480,10 @@ function updateBalls(dt) {
     if (hit === 'boom' || (b.bomb && (p.y < 0.1 || b.t > 3))) { explode(p); scene.remove(b.m); balls.splice(i, 1); continue; }
     if (hit) {
       burst(p, snowMat, smallSnow, 10, 4, 0.5);
-      hit.hp--; hit.love = Math.max(0, hit.love - 0.12); hit.shake = 0.35;
       state.score += 10; sfx.hit();
-      if (hit.hp <= 0) breakCouple(hit, 'ball');
-      else popText(['헉!', '차가워!', '뭐야?!', '으악'][(Math.random() * 4) | 0], p, '#cfe0ff', 18);
+      const wasBoss = hit.boss;
+      damage(hit, 1, 'ball', p.clone());
+      if (!wasBoss && couples.includes(hit)) popText(['헉!', '차가워!', '뭐야?!', '으악'][(Math.random() * 4) | 0], p, '#cfe0ff', 18);
       scene.remove(b.m); balls.splice(i, 1); continue;
     }
     if (p.y < 0.1 || (Math.hypot(p.x, p.z) < TREE_R && p.y < 8) || b.t > 3) {
@@ -538,9 +604,10 @@ function updateSkills(dt) {
     const dir = new THREE.Vector3(goal.x - g.position.x, 0, goal.z - g.position.z);
     if (dir.lengthSq() > 0.001) { dir.normalize(); g.position.addScaledVector(dir, dt * (ex.leaving ? 5 : 8.5)); g.rotation.y = Math.atan2(dir.x, dir.z); }
     animateWalk(g, ex.phase, 3);
-    if (tgt && best < 1.3) {
+    if (tgt && best < 1.3 * tgt.k) {
       popText(['자기야… 오랜만?', '우리 얘기 좀 해', '너 나랑 헤어진 지 3일…'][(Math.random() * 3) | 0], tgt.g.position.clone().setY(3.6), '#c99bff', 18);
-      breakCouple(tgt, 'ex'); ex.kills++;
+      if (tgt.boss) { damage(tgt, 10, 'ex'); ex.leaving = true; }
+      else { breakCouple(tgt, 'ex'); ex.kills++; }
       if (ex.kills >= 3) ex.leaving = true;
     }
     if (ex.t > 11) ex.leaving = true;
@@ -584,18 +651,20 @@ function renderHud() {
 }
 
 // ---------- game state ----------
-const state = { mode: 'title', score: 0, broken: 0, lives: 5, time: 0, spawnT: 0, combo: 0, lastBreak: -10 };
+const state = { mode: 'title', score: 0, broken: 0, lives: 5, time: 0, spawnT: 0, combo: 0, lastBreak: -10, boss: null, bossT: 30, bossCount: 0, stun: 0 };
 function resetGame() {
   [...couples].forEach(removeCouple);
   loners.splice(0).forEach(l => scene.remove(l.p));
   balls.splice(0).forEach(b => scene.remove(b.m));
-  Object.assign(state, { mode: 'play', score: 0, broken: 0, lives: 5, time: 0, spawnT: 0, combo: 0, lastBreak: -10 });
+  Object.assign(state, { mode: 'play', score: 0, broken: 0, lives: 5, time: 0, spawnT: 0, combo: 0, lastBreak: -10, boss: null, bossT: 30, bossCount: 0, stun: 0 });
+  shots.splice(0).forEach(o => scene.remove(o.m));
+  $('bossbar').classList.add('hidden'); $('banner').style.opacity = 0;
   player.position.set(0, 0, 10); dash.cd = 0;
   for (const k in SK) SK[k].cd = 0;
   if (lure) { scene.remove(lure.g); lure = null; }
   if (ex) { scene.remove(ex.g); ex = null; }
   fx.splice(0).forEach(f => scene.remove(f.obj));
-  for (let i = 0; i < 3; i++) { spawnCouple(); const c = couples[couples.length - 1]; c.g.position.copy(newTarget()); c.g.position.z = Math.min(c.g.position.z, 2); }
+  for (let i = 0; i < 7; i++) { spawnCouple(); const c = couples[couples.length - 1]; c.g.position.copy(newTarget()); c.g.position.z = Math.min(c.g.position.z, 2); }
 }
 function start() {
   if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
@@ -609,6 +678,7 @@ function gameOver() {
   try { best = +localStorage.getItem('xmas-breaker-best') || 0; if (state.score > best) localStorage.setItem('xmas-breaker-best', state.score); } catch (e) {}
   $('finalScore').textContent = state.score.toLocaleString() + '점';
   $('overMsg').textContent = `커플 ${state.broken}쌍을 갈라놓았지만… 크리스마스는 커플의 편이었다`;
+  $('bossbar').classList.add('hidden');
   $('bestMsg').textContent = state.score > best ? '🏆 최고 기록 갱신!' : `최고 기록 ${best.toLocaleString()}점`;
   setTimeout(() => $('over').classList.remove('hidden'), 700);
 }
@@ -633,9 +703,11 @@ function update(dt) {
   if (state.mode === 'play') {
     state.time += dt;
     // player movement
+    if (state.stun > 0) state.stun -= dt;
     moveDir.set((keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x, 0,
       (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + joy.y);
     if (moveDir.lengthSq() > 1) moveDir.normalize();
+    if (state.stun > 0) moveDir.set(0, 0, 0);
     const vel = moveDir.clone().multiplyScalar(9);
     if (dash.t > 0) { dash.t -= dt; vel.copy(dash.dir).multiplyScalar(30); }
     dash.cd = Math.max(0, dash.cd - dt);
@@ -658,26 +730,41 @@ function update(dt) {
     if (dash.t > 0) {
       for (const c of [...couples]) {
         const a = c.p1.getWorldPosition(new THREE.Vector3()), b = c.p2.getWorldPosition(new THREE.Vector3());
-        if (segDist(player.position, a, b) < 0.75 || segDist(prev, a, b) < 0.75) breakCouple(c, 'dash');
+        const th = 0.75 * c.k;
+        if (segDist(player.position, a, b) < th || segDist(prev, a, b) < th) {
+          if (!c.boss) breakCouple(c, 'dash');
+          else if (c.imm <= 0) { c.imm = 0.6; damage(c, 6, 'dash'); popText('보스 태클!', player.position.clone().setY(3), '#5ad1ff', 22); }
+        }
       }
     }
     // firing
     fireCd -= dt;
-    if (firing && fireCd <= 0) { throwBall(aimPoint); fireCd = 0.22; }
+    if (firing && fireCd <= 0 && state.stun <= 0) { throwBall(aimPoint); fireCd = 0.22; }
     updateBalls(dt);
     updateSkills(dt);
 
     // spawn
-    const maxCouples = Math.min(3 + Math.floor(state.time / 15), 11);
+    const maxCouples = Math.min(7 + Math.floor(state.time / 7), 26) + (state.boss ? 4 : 0);
     state.spawnT -= dt;
-    if (couples.length < maxCouples && state.spawnT <= 0) { spawnCouple(); state.spawnT = Math.max(1, 3.5 - state.time / 40); }
+    if (couples.length < maxCouples && state.spawnT <= 0) {
+      const n = state.time > 40 && Math.random() < 0.4 ? 2 : 1;
+      for (let j = 0; j < n; j++) spawnCouple();
+      state.spawnT = Math.max(0.45, 1.8 - state.time / 60);
+    }
+    if (!state.boss) { state.bossT -= dt; if (state.bossT <= 0) spawnCouple(true); }
+    updateShots(dt);
 
     // couples
     for (const c of [...couples]) {
       if (lure) {
         const ld = Math.hypot(lure.g.position.x - c.g.position.x, lure.g.position.z - c.g.position.z);
-        if (ld < 1.9) { breakCouple(c, 'lure'); continue; }
-        if (ld < 10) { c.target.copy(lure.g.position); c.speed = Math.max(c.speed, 2.6); }
+        if (ld < 1.9 * c.k) {
+          if (!c.boss) { breakCouple(c, 'lure'); continue; }
+          damage(c, 8, 'lure'); popText('훈남한테 흔들림…', lure.g.position.clone().setY(3.4), '#ffd25e', 22);
+          burst(lure.g.position.clone().setY(1), pinkMat, shardGeo, 8, 4, 0.5); scene.remove(lure.g); lure = null;
+          if (!couples.includes(c)) continue;
+        }
+        if (lure && ld < 10) { c.target.copy(lure.g.position); c.speed = Math.max(c.speed, 2.6); }
       }
       const g = c.g, to = tmpV.set(c.target.x - g.position.x, 0, c.target.z - g.position.z);
       const d = to.length();
@@ -711,8 +798,20 @@ function update(dt) {
       const lean = c.love * 0.25;
       c.p1.rotation.z = -lean; c.p2.rotation.z = lean;
       if (c.shake > 0) { c.shake -= dt; c.heart.position.x = Math.sin(t * 60) * 0.15; } else c.heart.position.x = 0;
+      if (c.boss) {
+        c.imm -= dt; c.shotT -= dt; c.minionT -= dt;
+        if (c.shotT <= 0) { bossShoot(c); c.shotT = Math.max(1.8, 3.2 - state.bossCount * 0.3); }
+        if (c.minionT <= 0) {
+          c.minionT = 7;
+          for (let j = 0; j < 2; j++) { const m = spawnCouple(); m.g.position.copy(g.position).add(new THREE.Vector3(rand(-4, 4), 0, rand(-4, 4))); }
+          popText('커플 친구들 소환! 👫', c.heart.getWorldPosition(new THREE.Vector3()).setY(7), '#ff9ac0', 20);
+        }
+        $('bosshp').style.width = Math.max(0, c.hp / c.maxHp * 100) + '%';
+        $('bosslove').style.width = Math.min(100, c.love * 100) + '%';
+      }
       if (c.love >= 1) coupleSucceeds(c);
     }
+    if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) $('banner').style.opacity = 0; }
     if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) $('combo').style.opacity = 0; }
   }
 
@@ -748,7 +847,7 @@ function updatePops(dt) {
   }
 }
 // title screen: a few couples wander for atmosphere
-for (let i = 0; i < 4; i++) spawnCouple();
+for (let i = 0; i < 8; i++) spawnCouple();
 couples.forEach(c => { c.loveRate = 0; c.g.position.copy(newTarget()); });
 function titleCouples(dt) {
   if (state.mode !== 'title') return;
